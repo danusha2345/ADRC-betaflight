@@ -6,14 +6,7 @@ Maintained by @danusha2345; the full internal runbook (bench logs, local build
 matrices, per-craft configs) is kept out of the PR tree — this is the complete
 list of findings, their status, and what remains open.
 
-**Актуализация плана проверок: 2026-11-04.** Актуальная матрица:
-[ADRC_TEST_PLAN_20261104.md](ADRC_TEST_PLAN_20261104.md).
-PR #6 и #7 слиты; head 5a19cf92a, CI merge abbeb9b1bd: 101 программа и 43 build job PASS.
-Полёты Air65 остаются привязаны к 912827d69e; F411 timing открыт.
-Follow-up e2e24f49: запрет armed set pid_type и тест производственного захвата
-Blackbox; локально 100 программ и G474 PASS, upstream merge/CI ещё ожидаются.
-Математика CLASSIC сохранена; запрет profile при armed меняет CLI для обоих типов.
-Старые записи ниже исторические, не текущий список невыполненных проверок.
+**План проверок на 30 ноября 2026 г.** [Тест-план](ADRC_TEST_PLAN_20261130.md) для [PR #9](https://github.com/bvandevliet/betaflight/pull/9): кандидат `db7a04ce` объединяет `e11be6f8` и master `071ca709`. Локально два прогона по 114 тестовых программ прошли, собраны F405, G474 и F411. PID-профили версии 1 при обновлении сбрасываются. После слияния требуется добавить результат CI новой головы #15400. Полёты 5″ подтверждены на `e11be6f8`, Air65 — на `912827d69`. Аппаратная проверка восстановления профилей и измерение времени цикла F411 открыты.
 
 **Evidence sync: 2026-09-22.** The public evidence tree is current through the
 September 8ksal8 campaign (addenda 1–21 in
