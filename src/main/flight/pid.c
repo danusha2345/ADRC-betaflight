@@ -126,29 +126,8 @@ PG_RESET_TEMPLATE(pidConfig_t, pidConfig,
 #define CHIRP_SETTLE_TIME_US 750000 // 750 ms
 #endif // USE_CHIRP
 
-// Current upstream uses version 12 without adrcProfile_t. The b9/ADRC-029 line uses wrapped
-// version 0 with the ADRC fields. Version 13 is intentionally new to both lineages so an upgrade
-// resets PID profiles instead of copying either incompatible layout into this merged structure.
-// Version 14 (b11): pidProfiles is ONE parameter group holding an array of PID_PROFILE_COUNT elements, and pgLoad()
-// restores it with a single memcpy. Growing pidProfile_t therefore changes the element stride, so a blob saved by
-// a build with a smaller element mis-aligns profiles 2..4 and feeds profile 1's new tail with bytes of the old
-// profile 2. b11-exp2..exp8 grew the element (260 -> 262 -> 264 -> 268 bytes) while keeping version 13; that was
-// wrong. Any change to sizeof(pidProfile_t) MUST bump this version: the profiles then reset to defaults on
-// upgrade instead of loading corrupted. (Upstream master is at 12; 13 was the PR's own bump.)
-// Version 15: the PR line drops ADRC-032 (adrc_zeta_*), which moves adrc_sat_z3_inhibit; a version-14 blob from
-// the b11 tester build must reset, not load shifted.
-// Upstream's chirp_repeat (2026-09-27) sits ahead of the ADRC tail and moves it, but the version stays 15: the PG
-// version is a 4-bit field (0..15, a 16 wraps to 0), 15 is the ceiling, and no build with the pre-chirp_repeat
-// version-15 layout was ever released (it existed only as the PR head of 2026-09-26/27).
-// Version 1: upstream #15546 (2026-10-10) inserts four wing fields ahead of the chirp block, so the element grows
-// 268 -> 274 bytes - and this time version-15 builds with the 268-byte element are in testers' hands (the PR head
-// and the mp1/mp2 tester builds), so they have to reset. 15 is the ceiling of the 4-bit field and 16 would wrap to
-// 0, which the b9 line used; 1 is the next number no ADRC build and no upstream build of this EEPROM_CONF_VERSION
-// (11, 12, 13) has carried. Upstream #15830 (2026-10-19) bumped master to 13 for the same #15546 stride change; 13
-// is also what earlier ADRC builds of this PR carried with their own layout, so 1 stays. The final number is for
-// the maintainers.
-// Version 2: master inserted tpa_max_pitot_speed before yaw_type. Even where the
-// structure size stays the same, a version-1 blob would restore the wrong yaw type.
+// Version 2 adds tpa_max_pitot_speed before yaw_type. Reject version-1 profiles
+// because yaw_type moved even if sizeof(pidProfile_t) stayed the same.
 PG_REGISTER_ARRAY_WITH_RESET_FN(pidProfile_t, PID_PROFILE_COUNT, pidProfiles, PG_PID_PROFILE, 2);
 
 void resetPidProfile(pidProfile_t *pidProfile)
