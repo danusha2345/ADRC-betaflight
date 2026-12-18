@@ -452,7 +452,7 @@ static void writeAdrcInterframeFields(blackboxMainState_t *current, const blackb
     blackboxWriteSignedVB((int32_t)(current->adrcGateResetCount - previous->adrcGateResetCount));
 }
 
-#ifdef UNIT_TEST
+#ifdef BLACKBOX_ADRC_TEST_HOOKS
 static const blackboxDeltaFieldDefinition_t *blackboxGetAdrcFieldDefinitionForTestPosition(int position)
 {
     for (unsigned i = 0; i < ARRAYLEN(blackboxMainFields); i++) {
@@ -747,7 +747,7 @@ STATIC_UNIT_TESTED bool testBlackboxConditionUncached(flightLogFieldCondition_e 
     }
 }
 
-#if defined(USE_ADRC) && defined(UNIT_TEST)
+#if defined(USE_ADRC) && defined(BLACKBOX_ADRC_TEST_HOOKS)
 bool blackboxAdrcDebugConditionForTest(void)
 {
     return testBlackboxConditionUncached(CONDITION(ADRC_DEBUG));
@@ -1458,13 +1458,10 @@ static void loadAdrcState(blackboxMainState_t *blackboxCurrent)
  */
 static void loadMainState(timeUs_t currentTimeUs)
 {
-#if defined(USE_ADRC) || !defined(UNIT_TEST)
     blackboxMainState_t *blackboxCurrent = blackboxHistory[0];
-#endif
 #ifdef USE_ADRC
     loadAdrcState(blackboxCurrent);
 #endif
-#ifndef UNIT_TEST
 
     blackboxCurrent->time = currentTimeUs;
     for (int i = 0; i < XYZ_AXIS_COUNT; i++) {
@@ -1546,13 +1543,9 @@ static void loadMainState(timeUs_t currentTimeUs)
         blackboxCurrent->servo[i] = servo[i];
     }
 #endif
-#else
-    UNUSED(currentTimeUs);
-#endif // UNIT_TEST
 }
 
-#ifdef USE_ADRC
-#ifdef UNIT_TEST
+#if defined(USE_ADRC) && defined(BLACKBOX_ADRC_TEST_HOOKS)
 void blackboxLoadAndWriteAdrcStateForTest(const blackboxAdrcTestState_t *previous)
 {
     blackboxMainState_t state = {0};
@@ -1563,7 +1556,6 @@ void blackboxLoadAndWriteAdrcStateForTest(const blackboxAdrcTestState_t *previou
     blackboxHistory[0] = savedCurrent;
     writeAdrcIntraframeFields(&state);
 }
-#endif
 #endif
 
 /**
@@ -1717,7 +1709,6 @@ STATIC_UNIT_TESTED char *blackboxGetStartDateTime(char *buf)
  */
 static bool blackboxWriteSysinfo(void)
 {
-#ifndef UNIT_TEST
     const uint16_t motorOutputLowInt = lrintf(getMotorOutputLow());
     const uint16_t motorOutputHighInt = lrintf(getMotorOutputHigh());
 
@@ -2198,7 +2189,6 @@ static bool blackboxWriteSysinfo(void)
     }
 
     xmitState.headerIndex++;
-#endif // UNIT_TEST
     return false;
 }
 

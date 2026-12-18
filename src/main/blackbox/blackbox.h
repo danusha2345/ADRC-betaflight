@@ -88,17 +88,7 @@ uint8_t blackboxCalculateSampleRate(uint16_t pRatio);
 void blackboxValidateConfig(void);
 void blackboxFinish(void);
 bool blackboxMayEditConfig(void);
-#ifdef UNIT_TEST
-STATIC_UNIT_TESTED void blackboxLogIteration(timeUs_t currentTimeUs);
-STATIC_UNIT_TESTED bool blackboxShouldLogPFrame(void);
-STATIC_UNIT_TESTED bool blackboxShouldLogIFrame(void);
-STATIC_UNIT_TESTED bool blackboxShouldLogGpsHomeFrame(void);
-STATIC_UNIT_TESTED bool writeSlowFrameIfNeeded(void);
-// Called once every FC loop in order to keep track of how many FC loop iterations have passed
-STATIC_UNIT_TESTED void blackboxAdvanceIterationTimers(void);
-extern int32_t blackboxSInterval;
-extern int32_t blackboxSlowFrameIterationTimer;
-#ifdef USE_ADRC
+#if defined(USE_ADRC) && defined(BLACKBOX_ADRC_TEST_HOOKS)
 typedef struct blackboxAdrcTestState_s {
     int32_t pidSum[3];
     uint16_t commandedCollective;
@@ -123,5 +113,4 @@ bool blackboxAdrcDebugConditionForTest(void);
 void blackboxLoadAndWriteAdrcStateForTest(const blackboxAdrcTestState_t *previous);
 void blackboxWriteAdrcIntraframeForTest(const blackboxAdrcTestState_t *state);
 void blackboxWriteAdrcInterframeForTest(const blackboxAdrcTestState_t *current, const blackboxAdrcTestState_t *previous);
-#endif
 #endif
