@@ -88,9 +88,6 @@ static bool servosPresent = false; // returned by the hasServos() stub
 
 static uint8_t serialCapture[256];
 static size_t serialCaptureSize;
-#ifdef USE_ADRC
-static pidProfile_t adrcTestPidProfile;
-#endif
 
 static uint32_t readUnsignedVB(size_t *offset)
 {
@@ -466,16 +463,15 @@ TEST(BlackboxTest, AdrcFieldSchemaAndConditionAreExact)
     blackboxAdrcFieldDefinitionTest_t unused;
     EXPECT_FALSE(blackboxGetAdrcFieldDefinitionForTest(ARRAYLEN(expected), &unused));
 
-    adrcTestPidProfile = {};
-    currentPidProfile = &adrcTestPidProfile;
+    *currentPidProfile = {};
     blackboxConfigMutable()->fields_disabled_mask = 0;
-    adrcTestPidProfile.pid_type = PID_TYPE_ADRC;
+    currentPidProfile->pid_type = PID_TYPE_ADRC;
     debugMode = DEBUG_ADRC;
     EXPECT_TRUE(blackboxAdrcDebugConditionForTest());
 
-    adrcTestPidProfile.pid_type = PID_TYPE_CLASSIC;
+    currentPidProfile->pid_type = PID_TYPE_CLASSIC;
     EXPECT_FALSE(blackboxAdrcDebugConditionForTest());
-    adrcTestPidProfile.pid_type = PID_TYPE_ADRC;
+    currentPidProfile->pid_type = PID_TYPE_ADRC;
     debugMode = DEBUG_NONE;
     EXPECT_FALSE(blackboxAdrcDebugConditionForTest());
     debugMode = DEBUG_ADRC;
@@ -484,13 +480,13 @@ TEST(BlackboxTest, AdrcFieldSchemaAndConditionAreExact)
 
     blackboxConfigMutable()->fields_disabled_mask = 0;
     debugMode = DEBUG_NONE;
-    adrcTestPidProfile.pid_type = PID_TYPE_CLASSIC;
+    currentPidProfile->pid_type = PID_TYPE_CLASSIC;
 }
 
 TEST(BlackboxTest, AdrcInactiveFieldsDoNotReuseHistory)
 {
     blackboxConfigMutable()->device = BLACKBOX_DEVICE_SERIAL;
-    currentPidProfile = &adrcTestPidProfile;
+    *currentPidProfile = {};
     const blackboxAdrcTestState_t stale = {{10, -20, 30}, 400, 350, 101, 12};
     // First verify that an active ADRC frame replaces stale data with live values.
     pidRuntime = {};
@@ -500,7 +496,7 @@ TEST(BlackboxTest, AdrcInactiveFieldsDoNotReuseHistory)
     pidRuntime.adrc.observedCommandedCollective = 0.4f;
     pidRuntime.adrc.observedAppliedCollective = 0.35f;
     pidRuntime.adrc.gateResetCount = 7;
-    adrcTestPidProfile.pid_type = PID_TYPE_ADRC;
+    currentPidProfile->pid_type = PID_TYPE_ADRC;
     debugMode = DEBUG_ADRC;
     serialCaptureSize = 0;
     blackboxLoadAndWriteAdrcStateForTest(&stale);
@@ -514,7 +510,7 @@ TEST(BlackboxTest, AdrcInactiveFieldsDoNotReuseHistory)
     EXPECT_EQ(7u, readUnsignedVB(&activeOffset));
     EXPECT_EQ(serialCaptureSize, activeOffset);
     for (int scenario = 0; scenario < 2; ++scenario) {
-        adrcTestPidProfile.pid_type = scenario ? PID_TYPE_ADRC : PID_TYPE_CLASSIC;
+        currentPidProfile->pid_type = scenario ? PID_TYPE_ADRC : PID_TYPE_CLASSIC;
         debugMode = scenario ? DEBUG_NONE : DEBUG_ADRC;
         serialCaptureSize = 0;
         blackboxLoadAndWriteAdrcStateForTest(&stale);
@@ -527,7 +523,7 @@ TEST(BlackboxTest, AdrcInactiveFieldsDoNotReuseHistory)
         }
         EXPECT_EQ(serialCaptureSize, offset);
     }
-    adrcTestPidProfile.pid_type = PID_TYPE_CLASSIC;
+    currentPidProfile->pid_type = PID_TYPE_CLASSIC;
     debugMode = DEBUG_NONE;
     blackboxConfigMutable()->device = BLACKBOX_DEVICE_NONE;
 }
